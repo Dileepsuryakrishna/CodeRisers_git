@@ -1,69 +1,179 @@
-import Image from "next/image";
+"use client";
+
+import { FormEvent, useState } from "react";
+
+type AuthMode = "login" | "register";
 
 export default function Home() {
+  const [mode, setMode] = useState<AuthMode>("login");
+  const [showPassword, setShowPassword] = useState(false);
+  const [message, setMessage] = useState("");
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage(
+      mode === "login"
+        ? "Welcome back! Login details submitted."
+        : "Account details submitted. Welcome!",
+    );
+  }
+
+  function changeMode(nextMode: AuthMode) {
+    setMode(nextMode);
+    setMessage("");
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="auth-page">
+      <section className="brand-panel" aria-label="Brand introduction">
+        <div className="brand-mark" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+
+        <div className="brand-copy">
+          <p className="eyebrow">WELCOME TO</p>
+          <h1>sniply</h1>
+          <p>
+            Create short links, share them everywhere, and track every click
+            from one simple dashboard.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <p className="testimonial">
+          “Short links. Clear insights. Better campaigns.”
+        </p>
+      </section>
+
+      <section className="form-panel">
+        <div className="auth-card">
+          <div className="auth-tabs" role="tablist" aria-label="Authentication">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "login"}
+              className={mode === "login" ? "active" : ""}
+              onClick={() => changeMode("login")}
+            >
+              Log in
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "register"}
+              className={mode === "register" ? "active" : ""}
+              onClick={() => changeMode("register")}
+            >
+              Register
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            <div className="form-heading">
+              <h2>{mode === "login" ? "Welcome back" : "Create your account"}</h2>
+              <p>
+                {mode === "login"
+                  ? "Sign in to manage and track your short links."
+                  : "Start creating branded, trackable short links."}
+              </p>
+            </div>
+
+            {mode === "register" && (
+              <label className="field">
+                <span>Full name</span>
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Alex Morgan"
+                  autoComplete="name"
+                  required
+                />
+              </label>
+            )}
+
+            <label className="field">
+              <span>Email address</span>
+              <input
+                type="email"
+                name="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                required
+              />
+            </label>
+
+            <label className="field">
+              <span>Password</span>
+              <div className="password-field">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  placeholder="Enter your password"
+                  autoComplete={
+                    mode === "login" ? "current-password" : "new-password"
+                  }
+                  minLength={8}
+                  required
+                />
+                <button
+                  type="button"
+                  className="show-password"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+            </label>
+
+            {mode === "login" ? (
+              <div className="form-options">
+                <label className="checkbox">
+                  <input type="checkbox" name="remember" />
+                  <span>Remember me</span>
+                </label>
+                <button type="button" className="text-button">
+                  Forgot password?
+                </button>
+              </div>
+            ) : (
+              <label className="checkbox terms">
+                <input type="checkbox" name="terms" required />
+                <span>
+                  I agree to the <a href="#">Terms</a> and{" "}
+                  <a href="#">Privacy Policy</a>
+                </span>
+              </label>
+            )}
+
+            <button type="submit" className="submit-button">
+              {mode === "login" ? "Log in" : "Create account"}
+              <span aria-hidden="true">→</span>
+            </button>
+
+            {message && (
+              <p className="form-message" role="status">
+                {message}
+              </p>
+            )}
+          </form>
+
+          <div className="divider"><span>or continue with</span></div>
+
+          <div className="social-buttons">
+            <button type="button" aria-label="Continue with Google">
+              <b>G</b>
+              <span>Google</span>
+            </button>
+            <button type="button" aria-label="Continue with GitHub">
+              <b className="github-icon">●</b>
+              <span>GitHub</span>
+            </button>
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
